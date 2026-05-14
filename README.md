@@ -23,8 +23,6 @@ The dashboard is built across four pages, each targeting a different operational
 
 *"Is our estate performing? Which rooms need attention?"*
 
-![Executive Summary Dashboard](dashboard_page1_executive_summary.png)
-
 **What this page shows:**
 - Six headline KPI cards: overall utilisation, working-hours utilisation, wasted room-hours, estimated monthly cost waste, high-demand room count, and underutilised room count
 - Horizontal bar chart ranking all 19 rooms by working-hours utilisation with a 60% target reference line and colour-coded status (green = high demand, blue = moderate, red = underutilised)
@@ -43,8 +41,6 @@ The dashboard is built across four pages, each targeting a different operational
 ### Page 2 — Time Intelligence
 
 *"When are rooms busy? When are they empty? Is there a pattern?"*
-
-![Time Intelligence Dashboard](dashboard_page2_time_intelligence.png)
 
 **What this page shows:**
 - Daily utilisation trend line across the full month with a 7-day rolling average overlay and weekend shading
@@ -65,8 +61,6 @@ The dashboard is built across four pages, each targeting a different operational
 
 *"Which specific rooms are the problem? Are any hiding capacity we're not using?"*
 
-![Room Intelligence Dashboard](dashboard_page3_room_intelligence.png)
-
 **What this page shows:**
 - Scatter plot of working-hours utilisation (x-axis) vs after-hours utilisation (y-axis) for every room, with a diagonal reference line — rooms above the line are anomalous (after-hours exceeds working-hours)
 - Wasted room-hours bar chart ranked highest to lowest, with a 150-hour alert threshold line
@@ -82,8 +76,6 @@ The dashboard is built across four pages, each targeting a different operational
 ### Page 4 — Anomalies, Cost Analysis & Recommendations
 
 *"What do we do about it? Where is money being wasted?"*
-
-![Anomalies and Recommendations Dashboard](dashboard_page4_anomalies_recommendations.png)
 
 **What this page shows:**
 - Four anomaly alert cards with side-by-side working-hours vs after-hours utilisation for each flagged room
@@ -183,94 +175,3 @@ SUMX(VALUES(Fact_Occupancy[Room Name]),
 [Anomaly Flag] =
 IF([After Hours Util %] > [Working Hours Util %], "Anomalous", "Normal")
 ```
-
----
-
-## Repository Structure
-
-```
-├── README.md                                  ← This file
-├── room_occupancy_cleaned_2.csv               ← Cleaned sensor data (55,850 rows)
-├── Exeter_Estate_PowerBI_DataSource.xlsx      ← Pre-aggregated data source + DAX measures + build guide
-│   ├── Fact_Occupancy                         ← Cleaned fact table (10k preview; use CSV for full data)
-│   ├── Room_Summary                           ← Per-room utilisation, cost waste, status classification
-│   ├── Hourly_Floor_Profile                   ← Hour-by-hour utilisation by floor
-│   ├── Day_of_Week                            ← Day-of-week demand averages
-│   ├── Heatmap_Day_Hour                       ← Flat table for day × hour matrix visual
-│   ├── Daily_Trend                            ← Daily utilisation + 7-day rolling average
-│   ├── Room_Hour_Matrix                       ← Room × hour utilisation matrix
-│   ├── KPI_Summary                            ← Headline KPI reference table
-│   ├── DAX_Measures                           ← 12 copy-paste DAX formulas with notes
-│   └── PBI_Build_Guide                        ← Full visual-by-visual Power BI build specification
-├── dashboard_page1_executive_summary.png      ← Dashboard screenshot
-├── dashboard_page2_time_intelligence.png      ← Dashboard screenshot
-├── dashboard_page3_room_intelligence.png      ← Dashboard screenshot
-└── dashboard_page4_anomalies_recommendations.png ← Dashboard screenshot
-```
-
----
-
-## How to Reproduce the Power BI Dashboard
-
-### Step 1 — Import data sources
-
-Open Power BI Desktop. Import the full sensor data:
-```
-Get Data → Text/CSV → room_occupancy_cleaned_2.csv
-```
-Set `Timestamp` as Date/Time type. Then import the pre-aggregated tables:
-```
-Get Data → Excel → Exeter_Estate_PowerBI_DataSource.xlsx
-```
-Select: `Room_Summary`, `Hourly_Floor_Profile`, `Day_of_Week`, `Heatmap_Day_Hour`, `Daily_Trend`, `Room_Hour_Matrix`. These are already aggregated — no Power Query transforms needed.
-
-### Step 2 — Create relationships
-
-In the Model view, create one relationship:
-```
-Room_Summary[Room]  →  Fact_Occupancy[Room Name]
-Cardinality: One-to-many
-Cross-filter: Both directions
-```
-
-### Step 3 — Add DAX measures
-
-Open the `DAX_Measures` sheet in the Excel file. Copy each formula and create a new measure in the `Fact_Occupancy` table. The 12 measures cover all KPI cards, wasted hours, cost waste, anomaly flags, and rolling averages.
-
-### Step 4 — Build the pages
-
-Follow the `PBI_Build_Guide` sheet page by page. Each row specifies the visual type, exact data fields, configuration settings, and the estates-specific purpose. Four pages:
-- **Page 1** — Executive Summary (6 KPI cards, donut chart, room ranking bar chart)
-- **Page 2** — Time Intelligence (daily trend, day-of-week, hourly floor profiles, day × hour heatmap)
-- **Page 3** — Room Intelligence (scatter, wasted hours, room × hour heatmap, room register table)
-- **Page 4** — Anomalies & Recommendations (alert cards, cost waste chart, recommendation text)
-
-### Step 5 — Apply Exeter branding
-
-In View → Themes, set:
-- **Primary green:** `#003D25` (University of Exeter brand colour)
-- **Accent navy:** `#1F3864`
-- **Status colours:** High Demand `#27500A`, Moderate `#0C447C`, Underutilised `#791F1F`, Anomalous `#633806`
-
-### Recommended slicers (all pages)
-
-| Slicer | Field | Type |
-|---|---|---|
-| Floor | `Fact_Occupancy[Floor]` | Dropdown |
-| Room | `Fact_Occupancy[Room Name]` | Multi-select list |
-| Date range | `Fact_Occupancy[Date]` | Date range picker |
-| Day type | `Fact_Occupancy[IsWeekend]` | Toggle button (Weekday / Weekend) |
-
----
-
-## Tools & Stack
-
-| Layer | Tool |
-|---|---|
-| Data cleaning & analysis | Python (pandas, NumPy) |
-| Metric engineering | Python + DAX (Power BI) |
-| Visualisation | Power BI Desktop |
-| Data modelling | Star schema — fact + dimension tables |
-| Version control | Git / GitHub |
-
-
